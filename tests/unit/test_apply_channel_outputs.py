@@ -1,7 +1,7 @@
 """Unit tests for apply_channel_outputs() and concrete channels (B5)."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import pytest
@@ -106,7 +106,7 @@ def _make_topology_diff_add(
     rank: int = 2,
     alpha: float = 4.0,
     sha: str = "a" * 64,
-) -> tuple[str, dict]:
+) -> tuple[str, dict[str, object]]:
     return (
         "add",
         {
@@ -278,3 +278,318 @@ def test_latent_sample_queue_dequeue_empty_returns_none() -> None:
 
     queue = LatentSampleQueue()
     assert queue.dequeue() is None
+
+
+# ---------------------------------------------------------------------------
+# B5 T4 — set_prior alias on AttentionPriorChannel
+# ---------------------------------------------------------------------------
+
+
+def test_attention_prior_set_prior_is_alias_of_emit() -> None:
+    from kiki_oniric.dream.channels.attention_prior import (
+        AttentionPriorChannel,
+    )
+
+    ch = AttentionPriorChannel()
+    prior = np.array([0.2, 0.3, 0.4], dtype=np.float32)
+    ch.set_prior(prior)
+    got = ch.get_prior()
+    assert got is not None
+    np.testing.assert_array_equal(got, prior)
+
+
+# ---------------------------------------------------------------------------
+# B5 T5 — apply_channel_outputs dispatch function
+# ---------------------------------------------------------------------------
+
+
+def _make_log_with_one_output(output: object) -> "list[Any]":
+    """Build a 1-entry EpisodeLogEntry log carrying ``output`` only."""
+    from kiki_oniric.dream.episode import Operation
+    from kiki_oniric.dream.runtime import EpisodeLogEntry
+
+    return [
+        EpisodeLogEntry(
+            episode_id="de-test",
+            operations_executed=(Operation.REPLAY,),
+            completed=True,
+            error=None,
+            channel_outputs=(output,),  # type: ignore[arg-type]
+        ),
+    ]
+
+
+def test_apply_dispatches_weight_update() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels import WeightUpdate
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    delta_a = np.ones(
+        np.asarray(target.layers[0].lora_a).shape, dtype=np.float32,
+    ) * 0.25
+    log = _make_log_with_one_output(
+        WeightUpdate(lora_delta={"layer0.lora_a": delta_a}),
+    )
+    count = apply_channel_outputs(
+        log,
+        weight_channel=LoRAWeightDeltaChannel(target),
+        hierarchy_channel=LoRAHierarchyChangeChannel(target),
+        latent_channel=LatentSampleQueue(),
+    )
+    assert count == 1
+
+
+def test_apply_dispatches_topology_diff_reroute() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels import TopologyDiff
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    payload: dict[str, object] = {
+        "swap_indices": (0, 1),
+        "model_sha256_post": "0" * 64,
+    }
+    entry: tuple[str, dict[str, object]] = ("reroute", payload)
+    log = _make_log_with_one_output(TopologyDiff(diff=(entry,)))
+    apply_channel_outputs(
+        log,
+        weight_channel=LoRAWeightDeltaChannel(target),
+        hierarchy_channel=LoRAHierarchyChangeChannel(target),
+        latent_channel=LatentSampleQueue(),
+    )
+    # After one reroute, the model is mutated; here we just smoke-check
+    # via length. End-to-end bit-exact behaviour is covered in Task 6.
+    assert len(target.layers) == 2
+
+
+def test_apply_dispatches_latent_sample() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels import LatentSample
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    q = LatentSampleQueue()
+    log = _make_log_with_one_output(
+        LatentSample(
+            species="default",
+            latent_vector=np.array([0.1, 0.2], dtype=np.float32),
+            provenance="recombine:de=test:ep=0:seed=0",
+        ),
+    )
+    apply_channel_outputs(
+        log,
+        weight_channel=LoRAWeightDeltaChannel(target),
+        hierarchy_channel=LoRAHierarchyChangeChannel(target),
+        latent_channel=q,
+    )
+    assert len(q) == 1
+
+
+def test_apply_dispatches_attention_prior() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels import AttentionPrior
+    from kiki_oniric.dream.channels.attention_prior import (
+        AttentionPriorChannel,
+    )
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    att = AttentionPriorChannel()
+    prior = np.array([0.1, 0.2, 0.3], dtype=np.float32)
+    log = _make_log_with_one_output(AttentionPrior(prior=prior))
+    apply_channel_outputs(
+        log,
+        weight_channel=LoRAWeightDeltaChannel(target),
+        hierarchy_channel=LoRAHierarchyChangeChannel(target),
+        latent_channel=LatentSampleQueue(),
+        attention_channel=att,
+    )
+    got = att.get_prior()
+    assert got is not None
+    np.testing.assert_array_equal(got, prior)
+
+
+def test_apply_attention_required_when_emitted() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels import AttentionPrior
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    log = _make_log_with_one_output(
+        AttentionPrior(prior=np.array([0.1], dtype=np.float32)),
+    )
+    with pytest.raises(ValueError, match="attention_channel"):
+        apply_channel_outputs(
+            log,
+            weight_channel=LoRAWeightDeltaChannel(target),
+            hierarchy_channel=LoRAHierarchyChangeChannel(target),
+            latent_channel=LatentSampleQueue(),
+        )
+
+
+def test_apply_skips_none_entries() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels import WeightUpdate
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+    from kiki_oniric.dream.episode import Operation
+    from kiki_oniric.dream.runtime import EpisodeLogEntry
+
+    _, target = _clones(seed=0)
+    delta_a = np.zeros(
+        np.asarray(target.layers[0].lora_a).shape, dtype=np.float32,
+    )
+    log = [
+        EpisodeLogEntry(
+            episode_id="de-skip",
+            operations_executed=(
+                Operation.REPLAY,
+                Operation.DOWNSCALE,
+                Operation.RECOMBINE,
+            ),
+            completed=True,
+            error=None,
+            channel_outputs=(
+                None,
+                WeightUpdate(lora_delta={"layer0.lora_a": delta_a}),
+                None,
+            ),
+        ),
+    ]
+    count = apply_channel_outputs(
+        log,
+        weight_channel=LoRAWeightDeltaChannel(target),
+        hierarchy_channel=LoRAHierarchyChangeChannel(target),
+        latent_channel=LatentSampleQueue(),
+    )
+    assert count == 1
+
+
+def test_apply_empty_log_returns_zero() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    count = apply_channel_outputs(
+        [],
+        weight_channel=LoRAWeightDeltaChannel(target),
+        hierarchy_channel=LoRAHierarchyChangeChannel(target),
+        latent_channel=LatentSampleQueue(),
+    )
+    assert count == 0
+
+
+def test_apply_rejects_unknown_output_type() -> None:
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+
+    _, target = _clones(seed=0)
+    # A bare object — not in the ChannelOutput union.
+    bogus = object()
+    log = _make_log_with_one_output(bogus)
+    with pytest.raises(TypeError, match="unknown"):
+        apply_channel_outputs(
+            log,
+            weight_channel=LoRAWeightDeltaChannel(target),
+            hierarchy_channel=LoRAHierarchyChangeChannel(target),
+            latent_channel=LatentSampleQueue(),
+        )
+
+
+# ---------------------------------------------------------------------------
+# B5 T6 — End-to-end dream-to-awake bit equality
+# ---------------------------------------------------------------------------
+
+
+def test_end_to_end_replay_dream_to_awake_bit_equal() -> None:
+    """Run replay_lora_handler on dream-model, apply log to awake-model,
+    assert the two models are bit-equal."""
+    from kiki_oniric.consolidate import apply_channel_outputs
+    from kiki_oniric.dream.channels.weight_delta import LoRAWeightDeltaChannel
+    from kiki_oniric.dream.channels.hierarchy_change import (
+        LoRAHierarchyChangeChannel,
+    )
+    from kiki_oniric.dream.channels.latent_sample_queue import LatentSampleQueue
+    from kiki_oniric.dream.episode import (
+        BudgetCap,
+        DreamEpisode,
+        EpisodeTrigger,
+        Operation,
+        OutputChannel,
+    )
+    from kiki_oniric.dream.operations.replay_real import (
+        ReplayRealState,
+        replay_lora_handler,
+    )
+    from kiki_oniric.dream.runtime import DreamRuntime
+
+    dream, awake = _clones(seed=0)
+    state = ReplayRealState()
+    runtime = DreamRuntime()
+    runtime.register_handler(
+        Operation.REPLAY,
+        replay_lora_handler(state, model=dream, lr=0.05),
+    )
+    episode = DreamEpisode(
+        trigger=EpisodeTrigger.SCHEDULED,
+        input_slice={
+            "beta_records": [
+                {"x": [0.1, 0.2, 0.3, 0.4], "y": [1.0, 0.0]},
+                {"x": [0.5, 0.6, 0.7, 0.8], "y": [0.0, 1.0]},
+            ],
+        },
+        operation_set=(Operation.REPLAY,),
+        output_channels=(OutputChannel.WEIGHT_DELTA,),
+        budget=BudgetCap(flops=10_000_000, wall_time_s=1.0, energy_j=1.0),
+        episode_id="de-e2e-replay",
+    )
+    runtime.execute(episode)
+
+    # Sanity: handler did mutate the dream model — at least one adapter
+    # array differs from awake (which has not been touched yet).
+    diff_before_apply = not np.array_equal(
+        np.asarray(dream.layers[0].lora_b), np.asarray(awake.layers[0].lora_b),
+    )
+    assert diff_before_apply
+
+    apply_channel_outputs(
+        runtime.log,
+        weight_channel=LoRAWeightDeltaChannel(awake),
+        hierarchy_channel=LoRAHierarchyChangeChannel(awake),
+        latent_channel=LatentSampleQueue(),
+    )
+
+    # After apply, dream and awake match bit-for-bit.
+    _assert_lora_models_equal(dream, awake)
