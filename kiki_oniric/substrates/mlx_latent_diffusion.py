@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from kiki_oniric.substrates._diffusion import (
     Encoder,
@@ -83,13 +83,21 @@ class MLXLatentDiffusionConfig:
 # Module-level adapter classes (FIX 5: lifted from execute_profile body).
 # ---------------------------------------------------------------------------
 
+_DENOISER_ADAPTER_CLS: "type | None" = None
+
+
 def _make_denoiser_adapter_class() -> type:
-    """Return a fresh nn.Module subclass for _DenoiserSingleArgAdapter.
+    """Return the nn.Module subclass for _DenoiserSingleArgAdapter.
 
     Deferred to a factory function so the ``mlx.nn`` import happens
     at call time rather than at module import time (preserves Linux
-    CI importability where mlx is absent).
+    CI importability where mlx is absent). The class object is built
+    once and cached at module level; repeated ``execute_profile``
+    calls reuse it (only the per-cell instance differs).
     """
+    global _DENOISER_ADAPTER_CLS
+    if _DENOISER_ADAPTER_CLS is not None:
+        return _DENOISER_ADAPTER_CLS
     import mlx.core as mx
     import mlx.nn as _nn_raw
     from typing import Any as _Any, cast as _cast
@@ -151,6 +159,11 @@ def _make_denoiser_adapter_class() -> type:
             is derived from ``_rng_root`` and ``_step_counter``
             so R1 byte-stability holds across re-runs.
             """
+            # NOTE: this split allocates step_counter+2 keys and
+            # indexes the last — O(n) in the episode count. Negligible
+            # for the M7 4-batch workload; a fold-based O(1) derivation
+            # would change the R1 key sequence and require regenerating
+            # the diffusion golden hashes, so it is deferred.
             subkey = mx.random.split(
                 self._rng_root, num=self._step_counter + 2
             )[self._step_counter]
@@ -169,6 +182,7 @@ def _make_denoiser_adapter_class() -> type:
             out: mx.array = self._denoiser(x, t)
             return out
 
+    _DENOISER_ADAPTER_CLS = _Cls
     return _Cls
 
 
@@ -192,6 +206,28 @@ class _LatentPassthroughVAEEncoder:
             x = x[None, :]
         log_var: "mx.array" = mx.zeros_like(x)
         return x, log_var
+
+
+class _NullLatentChannel:
+    """No-op LatentSampleChannel — discards LatentSample emissions.
+
+    Used in execute_profile to absorb LatentSample outputs from
+    recombine_real_handler (active on p_equ / p_max) without raising
+    ValueError in apply_channel_outputs.  The diffusion substrate only
+    acts on WeightUpdate (canal 1); latent samples (canal 2) have no
+    consumer here (M7 delta_acc WeightUpdate-only scope).
+    """
+
+    def enqueue(
+        self,
+        species: str,
+        latent_vector: object,
+        provenance: str,
+    ) -> None:
+        pass
+
+    def dequeue(self) -> "dict[str, object] | None":
+        return None
 
 
 class MLXLatentDiffusionSubstrate:
@@ -302,9 +338,15 @@ class MLXLatentDiffusionSubstrate:
         )
         from kiki_oniric.substrates._diffusion.cl_eval_head import (
             ClEvalHead,
-            train_head_inplace,
+            denoiser_feature,
             eval_head_accuracy,
+            train_head_inplace,
         )
+        from kiki_oniric.substrates._diffusion.denoiser_weight_channel import (
+            DenoiserWeightDeltaChannel,
+        )
+        from kiki_oniric.consolidate import apply_channel_outputs
+        import copy
 
         seed = int(getattr(request, "seed", 0))
         profile_tag = str(getattr(request, "profile", "p_equ"))
@@ -319,6 +361,21 @@ class MLXLatentDiffusionSubstrate:
         train_root, _sample_root, data_root, _head_root = (
             mx.random.split(root, num=4)
         )
+
+        # Deep-copy the denoiser so that the dream loop's in-place weight
+        # updates (replay_diffusion_handler SGD + downscale_diffusion_handler
+        # shrink) do NOT accumulate on self.denoiser across execute_profile
+        # calls.  delta_acc must depend only on (seed, profile) and never on
+        # call order — using a per-call copy satisfies R1 order-independence
+        # (FIX 7: order-independence guard, see test_execute_profile_
+        # delta_acc_is_order_independent).
+        _local_denoiser = copy.deepcopy(self.denoiser)
+
+        # Fixed timestep for the CL head probe — used for BOTH baseline
+        # and post eval. Only the denoiser's weights change between the
+        # two evals (via apply_channel_outputs), which is what makes
+        # delta_acc a real measurement (M7 delta_acc design § Architecture).
+        t_probe = int(self.config.t_steps) // 2
 
         # Build the dataset: encoded latents (one per loader batch),
         # or a synthetic fallback identical to the M3 skeleton so
@@ -355,15 +412,19 @@ class MLXLatentDiffusionSubstrate:
             n_classes=20,  # CIFAR-100 task-window size
         )
 
-        # delta_acc baseline: train + eval the head BEFORE dream cycle.
-        # All cells use the first batch as the eval slice for simplicity.
+        # delta_acc baseline: train + eval the head BEFORE dream cycle
+        # on the denoiser-derived probe feature. The head is frozen
+        # from here until post_acc — only the denoiser will move (via
+        # apply_channel_outputs after the dream loop), so delta_acc
+        # reflects the consolidation's effect on the denoiser feature.
         baseline_acc = 0.0
         if dataset:
-            train_head_inplace(
-                cl_head, dataset[0], labels_per_batch[0],
+            pre_feat = denoiser_feature(
+                _local_denoiser, dataset[0], t_fixed=t_probe
             )
+            train_head_inplace(cl_head, pre_feat, labels_per_batch[0])
             baseline_acc = eval_head_accuracy(
-                cl_head, dataset[0], labels_per_batch[0],
+                cl_head, pre_feat, labels_per_batch[0],
             )
 
         # Wrap the denoiser: model(x) → denoiser(x, t) where t is
@@ -372,7 +433,7 @@ class MLXLatentDiffusionSubstrate:
         # each execute_profile invocation) so R1 holds.
         _DenoiserSingleArgAdapter = _make_denoiser_adapter_class()
         model_adapter = _DenoiserSingleArgAdapter(
-            self.denoiser,
+            _local_denoiser,
             t_steps=self.config.t_steps,
             rng_root=train_root,
         )
@@ -458,14 +519,102 @@ class MLXLatentDiffusionSubstrate:
                     f"diff/{profile_tag}/seed={seed}/b={batch_idx}"
                 ),
             )
+            # Capture the adapter's layer ordering BEFORE the episode
+            # runs so we have the pre-restructure-swap index mapping.
+            # Within a single episode the op order is:
+            #   REPLAY → DOWNSCALE → RESTRUCTURE → RECOMBINE
+            # so replay/downscale emit deltas indexed against this
+            # pre-swap ordering; restructure then shifts model_adapter
+            # .layers.  We save the pre-snapshot so we can remap the
+            # delta keys from adapter-pre-swap indices to
+            # _local_denoiser's canonical (fixed) indices.
+            _pre_adapter_layers = list(model_adapter.layers)
+            # Build adapter-pre-swap index → denoiser canonical index map.
+            # Since both lists contain the same layer objects (by CPython
+            # id), object-identity lookup gives us the remap table.
+            _denoiser_idx_by_id = {
+                id(layer): i
+                for i, layer in enumerate(_local_denoiser.layers)
+            }
+
             profile.runtime.execute(episode)
 
-        # delta_acc post-cycle: same (per-cell) head, eval again after
-        # the dream.
+            # B5 awake/dream apply — apply_channel_outputs is the SOLE
+            # applier of weight deltas (B5 contract). Applied per episode.
+            #
+            # The delta keys use adapter-pre-swap positional indices (set
+            # at the time replay/downscale ran). We remap them to
+            # _local_denoiser's canonical indices via the id-based map
+            # built above, then apply to _local_denoiser directly. This
+            # keeps the denoiser's layer list in canonical (MLP-valid)
+            # order while still accumulating all SGD / shrink deltas.
+            #
+            # LatentSamples emitted by recombine_real_handler (p_equ/
+            # p_max) are discarded via _NullLatentChannel — only
+            # WeightUpdate is in scope (M7 delta_acc design).
+            from kiki_oniric.dream.channels import WeightUpdate as _WU
+            from kiki_oniric.dream.runtime import EpisodeLogEntry as _ELE
+
+            def _remap_entry(entry: _ELE) -> _ELE:
+                """Remap adapter-pre-swap layer indices → denoiser indices."""
+                new_outputs: list[Any] = []
+                changed = False
+                for out in entry.channel_outputs:
+                    if not isinstance(out, _WU):
+                        new_outputs.append(out)
+                        continue
+                    remapped: dict[str, Any] = {}
+                    for key, val in out.lora_delta.items():
+                        parts = key.split("_", 2)
+                        if (
+                            len(parts) == 3
+                            and parts[0] == "layer"
+                            and parts[1].isdigit()
+                        ):
+                            adapter_idx = int(parts[1])
+                            attr = parts[2]
+                            if adapter_idx < len(_pre_adapter_layers):
+                                layer_obj = _pre_adapter_layers[adapter_idx]
+                                canon_idx = _denoiser_idx_by_id.get(
+                                    id(layer_obj), adapter_idx
+                                )
+                                remapped[f"layer_{canon_idx}_{attr}"] = val
+                                changed = True
+                            else:
+                                remapped[key] = val
+                        else:
+                            remapped[key] = val
+                    new_outputs.append(
+                        _WU(lora_delta=remapped, fisher_bump=out.fisher_bump)
+                    )
+                if not changed:
+                    return entry
+                return _ELE(
+                    episode_id=entry.episode_id,
+                    operations_executed=entry.operations_executed,
+                    completed=entry.completed,
+                    error=entry.error,
+                    channel_outputs=tuple(new_outputs),
+                )
+
+            _remapped_log = [_remap_entry(e) for e in profile.runtime.log]
+            _discard_latent = _NullLatentChannel()
+            apply_channel_outputs(
+                _remapped_log,
+                weight_channel=DenoiserWeightDeltaChannel(_local_denoiser),
+                latent_channel=_discard_latent,
+            )
+            profile.runtime.reset_log()
+
+        # delta_acc post-cycle: same head, recompute the denoiser probe
+        # feature against the now-consolidated denoiser, eval again.
         post_acc = 0.0
         if dataset:
+            post_feat = denoiser_feature(
+                _local_denoiser, dataset[0], t_fixed=t_probe
+            )
             post_acc = eval_head_accuracy(
-                cl_head, dataset[0], labels_per_batch[0],
+                cl_head, post_feat, labels_per_batch[0],
             )
 
         wall = time.perf_counter() - t0
