@@ -2,14 +2,16 @@ name: R1 Nightly
 
 on:
   schedule:
-    # 03:00 UTC every day — off-peak for the macos-14 runner pool.
+    # 03:00 UTC every day — off-peak for the macos-15 runner pool.
     - cron: "0 3 * * *"
   workflow_dispatch:
 
 jobs:
   r1-bit-exact:
-    # macos-14 = Apple Silicon (M1) — required for MLX / Metal backend.
-    runs-on: macos-14
+    # macos-15 = Apple Silicon (arm64) — required for MLX / Metal backend.
+    # macos-14 was retired by GitHub: runs were cancelled at start from
+    # 2026-11-06 (last green run: 2026-11-05).
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
 
