@@ -88,7 +88,7 @@ uv run python scripts/conformance_matrix.py
 ```
 
 CI runs on push/PR : `ci.yml` (ubuntu-latest, ruff + mypy + pytest)
-and `r1-nightly.yml` (macos-14 Apple Silicon, nightly
+and `r1-nightly.yml` (macos-15 Apple Silicon, nightly
 `tests/reproducibility/` with `golden_hashes.json` as failure
 artifact). A change that breaks R1 bit-exactness will only surface
 on the nightly macOS runner — run `tests/reproducibility/` locally
