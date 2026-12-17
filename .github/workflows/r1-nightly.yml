@@ -24,7 +24,10 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --all-extras
+        # Base dependencies only: the R1 suite needs mlx and pytest.
+        # --all-extras pulled the `teacher` extra, whose llama-cpp-python
+        # sdist no longer compiles on the macos-15 image.
+        run: uv sync
 
       - name: Export git commit for golden-hash metadata
         run: echo "GIT_COMMIT=${GITHUB_SHA}" >> "$GITHUB_ENV"
