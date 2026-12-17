@@ -20,7 +20,7 @@ state of the model + recombine sample.
 
 These tests are MLX-backed ; they are skipped when MLX is not
 installed (``pytest.importorskip``). CI runs on Apple Silicon
-(``macos-14``) — see ``.github/workflows/r1-nightly.yml``.
+(``macos-15``) — see ``.github/workflows/r1-nightly.yml``.
 """
 from __future__ import annotations
 
