@@ -494,9 +494,9 @@ Create `ops/tcol-outreach-plan.md` :
 
 | Priorité | Lab | Contact | Data type | Status |
 |----------|-----|---------|-----------|--------|
-| 1 | Huth Lab (UT Austin) | alex@cs.utexas.edu | Narratives natural language | TODO S3 |
-| 2 | Norman Lab (Princeton) | knorman@princeton.edu | Episodic memory | TODO S3 |
-| 3 | Gallant Lab (UC Berkeley) | gallant@berkeley.edu | Natural stimuli | TODO S4 |
+| 1 | Huth Lab (UT Austin) | (private) | Narratives natural language | TODO S3 |
+| 2 | Norman Lab (Princeton) | (private) | Episodic memory | TODO S3 |
+| 3 | Gallant Lab (UC Berkeley) | (private) | Natural stimuli | TODO S4 |
 
 Fallback : **Studyforrest** (public, already available) — feasibility note S2 mandatory.
 

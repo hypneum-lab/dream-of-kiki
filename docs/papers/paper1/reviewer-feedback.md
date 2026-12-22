@@ -10,7 +10,7 @@
 
 ## 1. Pre-submission feedback (T-Col.4 network)
 
-**Recruitment source** : `ops/formal-reviewer-recruitment.md` (DR-2
+**Recruitment source** : the private outreach tracker (not in this repository) (DR-2
 external reviewer + general T-Col.4 pre-submission network)
 
 ### 1.1 Reviewer A — TBD
@@ -96,7 +96,7 @@ external reviewer + general T-Col.4 pre-submission network)
 ## 5. Notes
 
 - Pre-submission feedback collected via T-Col.4 reviewer network
-  (`ops/formal-reviewer-recruitment.md`) — these reviewers act as
+  (the private outreach tracker (not in this repository)) — these reviewers act as
   informal scientific advisors before public arXiv submission
   and may co-author per their level of contribution (judged
   case-by-case ; default = acknowledgment only)
