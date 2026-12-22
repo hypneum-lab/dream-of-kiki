@@ -579,7 +579,7 @@ future per-substrate parametrisation toggle.
 ## 11. Circulation and reviewer queries
 
 This v0.2 draft will be circulated to formal reviewers identified
-via `ops/formal-reviewer-recruitment.md` (see
+via the private reviewer tracker (see
 `ops/formal-reviewer-email-template.md` for the invitation
 template, updated 2026-04-21 to target PLOS Computational Biology
 and to replace the earlier courtesy-co-authorship offer with an

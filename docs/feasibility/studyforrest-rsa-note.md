@@ -141,7 +141,7 @@ kiki-oniric linguistic embeddings (M2.b metric)?
   cortical vertices fits comfortably in unified memory on GrosMac
   M5 (16 GB) once restricted to the three language ROIs.
 - **Next actions** :
-  - [ ] Update `ops/tcol-outreach-plan.md` priority list if relevant
+  - [ ] Update the private outreach tracker priority list if relevant
   - [ ] Queue `docs/interfaces/fmri-schema.yaml` draft (S4 task)
   - [ ] If Branch B or C: flag OSF pre-registration needs adjustment
     (S3 task) — NOT triggered, Branch A retained.

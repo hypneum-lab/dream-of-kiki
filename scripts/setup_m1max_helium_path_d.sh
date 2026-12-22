@@ -12,8 +12,8 @@
 #     bash scripts/setup_m1max_helium_path_d.sh
 #
 # Prerequisites :
-#   - SSH access to Studio user `clems` at 100.116.92.12 (for the
-#     fork rsync). If unavailable, set FORK_SKIP=1 to skip the rsync
+#   - FORK_SRC=user@host:/path/to/mlx_lm_fork/ (rsync source of the
+#     fork). If unavailable, set FORK_SKIP=1 to skip the rsync
 #     and rely on a pre-existing /tmp/mlx_lm directory.
 #   - `uv` installed (https://docs.astral.sh/uv/).
 #   - Python 3.12+ in the dream-of-kiki venv.
@@ -28,7 +28,11 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HELIUM_REPO="kyutai/helium-1-2b"
 HELIUM_CACHE_PATTERN="$HOME/.cache/huggingface/hub/models--kyutai--helium-1-2b/snapshots"
-FORK_SRC="clems@100.116.92.12:/Users/clems/KIKI-Mac_tunner/lib/mlx_lm_fork/"
+FORK_SRC="${FORK_SRC:-}"
+if [ "${FORK_SKIP:-0}" != "1" ] && [ -z "$FORK_SRC" ]; then
+    echo "set FORK_SRC=user@host:/path/to/mlx_lm_fork/ or FORK_SKIP=1" >&2
+    exit 2
+fi
 FORK_DST="/tmp/mlx_lm"
 
 cd "$REPO_ROOT"

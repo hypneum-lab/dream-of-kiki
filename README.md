@@ -207,7 +207,7 @@ Alignment applied 2026-10-25 (issue #55) : `C-v0.25.0+PARTIAL` ↔ `0.25.0` (pre
 | `docs/papers/` | Paper 1 (formal) + Paper 2 (ablation) drafts |
 | `tests/` | Unit + conformance (axioms, invariants) — coverage ≥ 90 % |
 | `scripts/` | Milestone drivers, one per G-gate |
-| `ops/` | Outreach, reviewer recruitment, mail drafts |
+| `ops/` | Submission checklists, outreach templates |
 
 Nested `CLAUDE.md` files give agent-specific guidance per directory.
 

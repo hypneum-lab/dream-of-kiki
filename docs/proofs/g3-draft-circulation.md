@@ -2,7 +2,7 @@
 
 **Target milestone** : G3-draft (S6) → G3 final (S8)
 **Reviewer** : external formal reviewer (recruited via
-`ops/formal-reviewer-recruitment.md`)
+the private reviewer tracker)
 **Fallback** : sub-agent `critic` + `validator` if no human confirmed
 by S6 end
 
@@ -51,5 +51,5 @@ by S6 end
 ## Next action
 
 User action S6 day 1 : finalize reviewer identity via
-`ops/formal-reviewer-recruitment.md`, send email via
+the private reviewer tracker, send email via
 `ops/formal-reviewer-email-template.md`, update this log.

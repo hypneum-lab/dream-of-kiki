@@ -64,7 +64,7 @@ remit, sleep-consolidation lineage), open-science contract (R1, R3, OSF DOI
   Alexandre/Loihi-2, Spivak). PLOS CB submission portal requires ≥4 named reviewers with email
   + affiliation. Names must be cross-checked against the 5-year COI lookback before paste.
 - No mention of DR-2 external-review status (currently *recruitment-pending*) — recommend
-  one sentence explicitly stating reviewer recruitment state per `ops/formal-reviewer-recruitment.md`.
+  one sentence explicitly stating reviewer recruitment state per the private outreach tracker (not in this repository).
 - No FR mirror : `paper1-fr/` does not contain a cover letter (PLOS CB submits in EN, so
   this is acceptable but flag for HAL deposit consistency).
 
@@ -75,8 +75,8 @@ remit, sleep-consolidation lineage), open-science contract (R1, R3, OSF DOI
 **Proof state** : `docs/proofs/dr2-compositionality.md` v0.2-draft (2026-04-21), G3-draft
 status. Header lists "external-review-complete" as the gating state — **not yet reached**.
 
-**Recruitment state** (per `ops/formal-reviewer-recruitment.md`) :
-- 6 EN/FR + 2 JEPA-adjacent candidates identified ; `.eml` drafts staged in `Business OS/`.
+**Recruitment state** (per the private outreach tracker (not in this repository)) :
+- 6 EN/FR + 2 JEPA-adjacent candidates identified ; drafts ready.
 - Tracking log shows three candidates marked `TODO W17 Mon` — **never marked sent**.
 - `docs/proofs/g3-decision-log.md` — all 5 reviewer-status rows still `TODO`. Outcome section
   empty (Branch chosen : TBD).
@@ -168,7 +168,7 @@ Surveyed `docs/proofs/g3-decision-log.md`, `CHANGELOG.md`, `docs/superpowers/pla
 
 | # | Action | Effort | Owner / file |
 |---|---|---|---|
-| 1 | **Send DR-2 reviewer outreach emails** (three candidates — drafts already staged in `Business OS/`) ; update `ops/formal-reviewer-recruitment.md` tracking log with sent dates | 1 h | user (Apple Mail) ; `ops/formal-reviewer-recruitment.md` |
+| 1 | **Send DR-2 reviewer outreach emails** (three drafts ready) ; update the private tracker with sent dates | 1 h | user ; private tracker |
 | 2 | **Decide DR-2 review path** : either wait for ≥1 reviewer confirmation (target S6–S8), or formally activate Pivot B partial in `docs/proofs/g3-decision-log.md` (sub-agent fallback, paper framed as "formal-leaning" per existing v0.2 wording) | 0.5 d (decision) ; up to 4 wk (review) | `docs/proofs/g3-decision-log.md` |
 | 3 | **Re-render `full-draft.md` from latest section files** (intro, background, methodology, discussion, references all updated 2026-05-02/03 ; current `full-draft.md` predates them) | 1 h | `docs/papers/paper1/full-draft.md` ; `ops/build-arxiv.sh` |
 | 4 | **Re-build `build/full-draft.tex` + PDF** (pandoc + bibtex + figure inclusion) and verify the 22-page 296 KB PDF claim from STATUS.md | 1 h | `docs/papers/paper1/build/` |

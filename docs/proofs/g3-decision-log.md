@@ -8,7 +8,7 @@
 
 | Item | Status | Notes |
 |------|--------|-------|
-| Reviewer recruited (Q_CR.1 b) | TODO | See `ops/formal-reviewer-recruitment.md` |
+| Reviewer recruited (Q_CR.1 b) | TODO | See the private reviewer tracker |
 | Draft v0.1 sent | TODO | Pending recruitment |
 | Feedback received | TODO | Pending review |
 | Revision v0.2 produced | TODO | Pending feedback |

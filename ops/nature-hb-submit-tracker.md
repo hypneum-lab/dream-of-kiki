@@ -21,7 +21,7 @@ Submit a manuscript
 - [ ] Author information (`dreamOfkiki project contributors`,
       Saillant C. corresponding, L'Electron Rare affiliation)
 - [ ] Recommended reviewers (5 names from T-Col reviewer
-      network — see `ops/formal-reviewer-recruitment.md`)
+      network — see the private outreach tracker (not in this repository))
 - [ ] Excluded reviewers (none expected — declare conflicts if
       relevant)
 - [ ] Open access fee declaration (Nature HB hybrid model)
@@ -107,5 +107,5 @@ clement@saillant.cc — L'Electron Rare, France
 - arXiv tracker : `docs/milestones/arxiv-submit-log.md`
 - G5 gate report : `docs/milestones/g5-publication-ready.md`
 - Pivot B contingency : `docs/proofs/pivot-b-decision.md`
-- Reviewer recruitment : `ops/formal-reviewer-recruitment.md`
-- T-Col outreach plan : `ops/tcol-outreach-plan.md`
+- Reviewer recruitment : the private outreach tracker (not in this repository)
+- T-Col outreach plan : kept in a private tracker

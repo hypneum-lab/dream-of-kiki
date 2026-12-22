@@ -166,7 +166,7 @@ Subject length check: `docs(osf): lock H1-H4 registration` = 35 chars ≤50 ✓
 - [ ] https://doi.org/10.17605/OSF.IO/{your-id} resolves
 - [ ] Registration timestamp is shown on OSF page
 - [ ] H1-H4 text matches `docs/osf-preregistration-draft.md` section 2
-- [ ] Update `STATUS.md` and `ops/tcol-outreach-plan.md` with lock
+- [ ] Update `STATUS.md` and the private outreach tracker with lock
   confirmation + DOI in follow-up commit
 
 ---
