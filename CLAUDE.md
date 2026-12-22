@@ -128,7 +128,8 @@ claiming the gate is green.
   signature : propose a DualVer bump in the commit and update the
   changelog + framework-C spec consistently.
 - Before claiming a gate passed : run the full test suite, confirm
-  coverage ≥ 90 % (pytest config already enforces it), and verify
+  the coverage gate passes (`--cov-fail-under=40` in
+  `pyproject.toml`; `ci.yml` uses 30 % on Linux), and verify
   no `.coverage` / run-registry leakage.
 - When unsure which axiom / invariant applies, search `docs/` first
   — the naming is standardized.

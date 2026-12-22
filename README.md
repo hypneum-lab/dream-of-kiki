@@ -7,7 +7,7 @@ Research program producing two complementary papers, both released as arXiv prep
 - **Paper 1** — formal framework **C** with axioms **DR-0..DR-4** and invariants families **I / S / K**. Journal submission (PLOS Computational Biology candidate) deferred until preprint signal.
 - **Paper 2** — empirical ablation on the `kiki_oniric` substrate across profiles `P_min`, `P_equ`, `P_max`. Peer-review venue deferred — arXiv preprint first, then decide.
 
-**Status** — DualVer `C-v0.25.0+PARTIAL` (2026-05-21, Wave 3b M7 ; package version `0.25.0` in `pyproject.toml` and `CITATION.cff`). The version has a single source of truth — the latest released heading of `CHANGELOG.md`, mirrored in `STATUS.md` → *Version* — see [Versioning](#versioning-single-source-of-truth) below. Test count and coverage are the values measured by the CI workflow (`.github/workflows/ci.yml`) on `main`, not a hand-written figure — last Linux CI run (`uv run pytest --cov-fail-under=30`, 2026-10-25, commit `e22d2a7`) : 536 passed, 22 skipped, coverage 47 % ; the MLX-coupled tests only run on Apple Silicon (Linux gate 30 %, macOS nightly gate 90 %) ; dated snapshots live in `STATUS.md` → *Test suite*. Paper 1 **v0.2** frozen (22 p, tag `paper-1-v0.2-arxiv`) ; release path : arXiv preprint + Zenodo DOI, **neither deposited as of 2026-10-25** (`docs/milestones/arxiv-submit-log.md`). Journal submission (PLOS Computational Biology candidate) deferred — we want a preprint in the world first and a signal from it before committing to a months-long peer review. Gates **G1, G7, G8, G9 LOCKED** (cycle 2 closed) ; **G10 deferred to Paper 2**. OSF pre-registration **live** at DOI `10.17605/OSF.IO/Q6JYN` (https://osf.io/q6jyn, DataCite-minted 2026-04-19T00:28:05Z) ; Bonferroni amendment filed 2026-04-21 as `10.17605/OSF.IO/TPM5S` (`docs/osf-amendment-bonferroni-cycle3.md`).
+**Status** — DualVer `C-v0.25.0+PARTIAL` (2026-05-21, Wave 3b M7 ; package version `0.25.0` in `pyproject.toml` and `CITATION.cff`). The version has a single source of truth — the latest released heading of `CHANGELOG.md`, mirrored in `STATUS.md` → *Version* — see [Versioning](#versioning-single-source-of-truth) below. Test count and coverage are the values measured by the CI workflow (`.github/workflows/ci.yml`) on `main`, not a hand-written figure — last Linux CI run (`uv run pytest --cov-fail-under=30`, 2026-10-25, commit `e22d2a7`) : 536 passed, 22 skipped, coverage 47 % ; the MLX-coupled tests only run on Apple Silicon (Linux CI gate 30 % in `ci.yml` ; `pyproject.toml` default `--cov-fail-under=40` ; `r1-nightly.yml` runs `tests/reproducibility/` with `--no-cov`, without a coverage gate) ; dated snapshots live in `STATUS.md` → *Test suite*. Paper 1 **v0.2** frozen (22 p, tag `paper-1-v0.2-arxiv`) ; release path : arXiv preprint + Zenodo DOI, **neither deposited as of 2026-10-25** (`docs/milestones/arxiv-submit-log.md`). Journal submission (PLOS Computational Biology candidate) deferred — we want a preprint in the world first and a signal from it before committing to a months-long peer review. Gates **G1, G7, G8, G9 LOCKED** (cycle 2 closed) ; **G10 deferred to Paper 2**. OSF pre-registration **live** at DOI `10.17605/OSF.IO/Q6JYN` (https://osf.io/q6jyn, DataCite-minted 2026-04-19T00:28:05Z) ; Bonferroni amendment filed 2026-04-21 as `10.17605/OSF.IO/TPM5S` (`docs/osf-amendment-bonferroni-cycle3.md`).
 **Author** — Clément Saillant (L'Electron Rare), *dreamOfkiki* program author. Hypneum Lab.
 **License** — MIT (code) + CC-BY-4.0 (docs).
 
@@ -131,7 +131,8 @@ Operational PRs : PR #26 (`38fcefa`) B5 bounds-check on
 (`2013176`) skip MLX-only tests on Linux runners (root
 `conftest.py` `collect_ignore_glob` + Linux coverage gate
 30 % / macOS nightly 90 %) — first green master CI since
-2026-05-03. Direct CI fix `5e5582e` follows M4.
+2026-05-03 (current workflows: Linux gate 30 %, no coverage gate
+in `r1-nightly.yml`, which uses `--no-cov`). Direct CI fix `5e5582e` follows M4.
 
 **No empirical claim is advanced by Wave 3b at this stage** :
 M3 ships R1 entries with `status: "pending_review"` (M5 GrosMac)
@@ -205,7 +206,7 @@ Alignment applied 2026-10-25 (issue #55) : `C-v0.25.0+PARTIAL` ↔ `0.25.0` (pre
 | `kiki_oniric/` | Substrate — 8 primitives, 4 channels, 3 profiles |
 | `harness/` | Shared eval harness, stratified matrix, bit-exact run registry |
 | `docs/papers/` | Paper 1 (formal) + Paper 2 (ablation) drafts |
-| `tests/` | Unit + conformance (axioms, invariants) — coverage ≥ 90 % |
+| `tests/` | Unit + conformance (axioms, invariants) — coverage gate 40 % (`pyproject.toml`), 30 % in Linux CI |
 | `scripts/` | Milestone drivers, one per G-gate |
 | `ops/` | Submission checklists, outreach templates |
 
