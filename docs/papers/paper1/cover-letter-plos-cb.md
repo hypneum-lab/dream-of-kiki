@@ -97,7 +97,7 @@ framework manuscript on submission.
 
 **Suggested reviewers** (per PLOS CB submission norms — the
 journal guidelines require a minimum of four suggested reviewers ;
-placeholders below to fill from `ops/formal-reviewer-recruitment.md`
+placeholders below to fill from the private reviewer
 shortlist after COI screening against the 5-year PLOS lookback
 rule and the PLOS competing-interests policy on institutional
 overlap) :

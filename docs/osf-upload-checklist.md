@@ -33,7 +33,7 @@ Source document : `docs/osf-preregistration-draft.md`
 
 - [ ] Share OSF project link internally with T-Col.4 pre-submission
   reviewers network
-- [ ] Update `ops/tcol-outreach-plan.md` status log with lock
+- [ ] Update the private outreach tracker status log with lock
   confirmation
 
 ## Estimated time

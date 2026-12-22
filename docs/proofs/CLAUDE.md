@@ -35,7 +35,7 @@ counterpart under `tests/conformance/axioms/`.
 
 - **Proof status ↔ submission gate**. DR-2 proof status (Draft /
   Reviewed / Final) is read by `STATUS.md` and gates Paper 1
-  submission via `ops/formal-reviewer-recruitment.md`. Submission
+  submission via the private reviewer tracker. Submission
   blocks on `Status: external-review-complete` in the ops tracker.
 - **Proof revision ↔ axiom test** : weakening or strengthening an
   axiom changes both the proof and `tests/conformance/axioms/test_dr<N>_*.py`
@@ -50,7 +50,7 @@ counterpart under `tests/conformance/axioms/`.
   the amendment under `docs/specs/amendments/` — silent proof drift
   invalidates every cited tag.
 - Publishing a draft proof outside the repo (arXiv, blog) before
-  internal formal-reviewer review (`ops/formal-reviewer-recruitment.md`
+  internal formal-reviewer review (the private reviewer tracker
   Status ≠ external-review-complete).
 - Removing the `Executable counterpart:` header line — the proof ↔
   test bidirectional pin is the only safeguard against axiom drift

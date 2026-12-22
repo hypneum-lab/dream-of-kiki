@@ -33,7 +33,7 @@ version and active gate live in `STATUS.md` — read it first.
 | Pilot scripts, milestone drivers (G-gates) | `scripts/` |
 | Paper section sources (drafts EN/FR for Paper 1/2/3) | `docs/papers/` |
 | Submission tracker, byline policy, cross-paper writing discipline | `papers/` |
-| Outreach, reviewer recruitment, mail drafts | `ops/` |
+| Submission checklists, outreach templates | `ops/` |
 
 Several of these directories have their own `CLAUDE.md` with
 domain-specific guidance — read those when you enter them.
