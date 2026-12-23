@@ -32,9 +32,10 @@ jobs:
       - name: Run tests with coverage
         # Linux runners cannot load MLX (Apple-only). conftest.py
         # excludes 45+ MLX-coupled test files, dropping the achievable
-        # coverage well below the 90% Darwin target. Use a relaxed
-        # Linux floor so MLX-independent regressions still fail CI ;
-        # the full 90% gate is enforced by r1-nightly.yml on macOS.
+        # coverage well below the local floor (40%, pyproject.toml).
+        # Use a relaxed Linux floor so MLX-independent regressions
+        # still fail CI ; r1-nightly.yml runs on macOS with --no-cov
+        # and enforces no coverage gate.
         run: uv run pytest --cov-fail-under=30
 
       - name: Validate STATUS.md doc-truth (N4 Task 5)

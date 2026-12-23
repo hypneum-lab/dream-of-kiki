@@ -57,9 +57,11 @@ preparation** (G10 cycle-3 Gate D folded into Paper 2 backlog).
 See the [Actions tab](../../actions) for the live count and
 coverage. Last audited snapshot (2026-05-10, macOS Apple Silicon,
 commit `0a8ec29`): 708 total, 693 passing, 12 xfailed (DR-2
-falsified perms), 0 failing; coverage 91.31% line. The macOS
-nightly gate (`r1-nightly.yml`) enforces 90% coverage; the Linux
-CI gate is relaxed to 30% (MLX tests excluded on Linux).
+falsified perms), 0 failing; coverage 91.31% line. The default
+gate is `--cov-fail-under=40` (`pyproject.toml`); the Linux CI
+(`ci.yml`) relaxes it to 30% (MLX tests excluded on Linux); the
+macOS nightly (`r1-nightly.yml`) runs `tests/reproducibility/`
+with `--no-cov`, without a coverage gate.
 
 Note: bare test counts in prose (e.g. "914 tests") are intentionally
 removed from STATUS.md to avoid stale doc-truth drift (#66); see
