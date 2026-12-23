@@ -10,7 +10,7 @@ Guidance for AI coding agents (Claude Code, Aider, Cursor, etc.) working in this
 
 - Language: Python 3.12+
 - Runtime: `uv` (PEP 668)
-- Test: `pytest` — 914 tests, coverage 89% (Linux gate 30%, macOS nightly gate 90% via `r1-nightly.yml`)
+- Test: `pytest` — 914 tests, coverage 89% (gates: 40% in `pyproject.toml`, 30% on Linux CI; the macOS nightly `r1-nightly.yml` runs with `--no-cov`)
 - Build: `hatchling`; packages `harness/`, `kiki_oniric/`
 - Backend: **MLX on Apple Silicon** (`mlx>=0.31,<0.32`, pin paired with `mlx-lm`); CPU NumPy fallback
 - Extras: `[fmri]` (nilearn/nibabel), `[teacher]` (llama-cpp-python)
@@ -30,7 +30,7 @@ uv run python scripts/conformance_matrix.py   # C1-C3 matrix
 - Commits: subject ≤ 50 chars, body ≤ 72, no underscore in scope, no AI attribution, never `--no-verify`.
 - Branches: `feat/<name>`, `fix/<name>`, `docs/<name>`, `wave3b/<name>`.
 - DualVer: `C-vX.Y.Z+{STABLE,UNSTABLE,PARTIAL}` — formal axis (FC) and empirical axis (EC) bump independently (`docs/specs/2026-04-17-dreamofkiki-framework-C-design.md` §12). `pyproject.toml` keeps a SemVer alias.
-- Tests: macOS Apple Silicon CI is the science gate (90% cov); Linux is a sanity gate (MLX-only tests must be skipped via `conftest.py` `collect_ignore_glob`).
+- Tests: the macOS Apple Silicon nightly runs the reproducibility suite without a coverage gate (`--no-cov`); Linux is a sanity gate (30% coverage floor) (MLX-only tests must be skipped via `conftest.py` `collect_ignore_glob`).
 - Critic-review mandatory for ship-impacting commits (paper submission, gate close, version bump). See `~/.claude/projects/-Users-electron/memory/feedback_critic_before_ship.md`.
 
 ## File layout

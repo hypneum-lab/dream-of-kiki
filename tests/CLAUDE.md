@@ -36,7 +36,7 @@ ID and reference the relevant spec section.
   belong under `tests/conformance/` so they are surfaced in
   `STATUS.md` reports.
 - **Don't** use nondeterministic `random` in tests ; seed MLX /
-  numpy / hypothesis explicitly. CI coverage gate is ≥ 90 %.
+  numpy / hypothesis explicitly. The coverage gate is 40 % (`pyproject.toml`), 30 % on Linux CI.
 - **Don't** add a new axiom test without adding the axiom proof
   stub under `docs/proofs/` and the invariant declaration under
   `docs/invariants/`.
