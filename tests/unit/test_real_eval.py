@@ -405,3 +405,49 @@ def test_load_mega_v2_fold_all_warns_on_small_corpus(
             n_samples=5, seed=0, fixture_path=fixture, fold="all"
         )
     assert len(records) == 5
+
+
+@pytest.mark.parametrize("duplicate", ["id", "context"])
+@pytest.mark.parametrize("fold", ["train", "eval"])
+def test_load_mega_v2_rejects_duplicate_content_in_strict_folds(
+    tmp_path: Path, fold: str, duplicate: str
+) -> None:
+    """Strict train/eval folds reject repeated IDs or normalized prompts."""
+    from harness.real_benchmarks.mega_v2_eval import _load_mega_v2_records
+
+    fixture = tmp_path / "mv2_duplicate.jsonl"
+    _write_mega_rows(fixture, n=20)
+    rows = [json.loads(line) for line in fixture.read_text().splitlines()]
+    if duplicate == "id":
+        rows[-1]["id"] = rows[0]["id"]
+    else:
+        rows[0]["context"] = "café prompt"
+        rows[-1]["context"] = " cafe\u0301\tprompt "
+    fixture.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    with pytest.raises(ValueError, match="duplicate mega_v2 id or context"):
+        _load_mega_v2_records(
+            n_samples=10, seed=0, fixture_path=fixture, fold=fold
+        )
+
+
+def test_dr2_precondition_rejects_replay_after_restructure() -> None:
+    """DR-2 rejects any replay operation that follows a restructure."""
+    from kiki_oniric.axioms import _dr2_precondition
+    from kiki_oniric.dream.episode import Operation
+
+    permutation = (
+        Operation.REPLAY,
+        Operation.RESTRUCTURE,
+        Operation.REPLAY,
+    )
+    assert _dr2_precondition(permutation) is False
+
+
+def test_dr2_precondition_accepts_replay_before_restructure() -> None:
+    """A replay before restructure does not violate the weakened DR-2 rule."""
+    from kiki_oniric.axioms import _dr2_precondition
+    from kiki_oniric.dream.episode import Operation
+
+    permutation = (Operation.REPLAY, Operation.RESTRUCTURE)
+    assert _dr2_precondition(permutation) is True

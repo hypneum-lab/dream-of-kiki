@@ -21,6 +21,7 @@ import hashlib
 import json
 import logging
 import random
+import unicodedata
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -354,8 +355,10 @@ def _load_mega_v2_records(
       genuine generalisation signal.
 
     For the train/eval folds, the loader requires the corpus to
-    contain at least ``2 * n_samples`` rows so the two folds are
-    disjoint at the *content* level. If the corpus is smaller it
+    contain at least ``2 * n_samples`` rows and rejects empty or
+    duplicate IDs and prompts (NFC and whitespace-normalized) before
+    splitting. This ensures both folds are disjoint at the content
+    level. If the corpus is smaller it
     **raises** ``ValueError`` rather than silently cycling rows into
     both folds — the old cycling behaviour produced a train/eval
     content leak (cf. ``docs/milestones/
@@ -390,6 +393,30 @@ def _load_mega_v2_records(
                     for i in range(n_samples)
                 ]
         elif fold in ("train", "eval"):
+            # IDs and prompts must be unique before the deterministic
+            # split. Otherwise two indices can place the same example
+            # in both folds even when the row count is large enough.
+            seen_ids: set[str] = set()
+            seen_contexts: set[str] = set()
+            for row in shuffled:
+                record_id = str(row.get("id", "")).strip()
+                context = " ".join(
+                    unicodedata.normalize(
+                        "NFC", str(row.get("context", ""))
+                    ).split()
+                )
+                expected = str(row.get("expected", "")).strip()
+                if not record_id or not context or not expected:
+                    raise ValueError(
+                        "empty mega_v2 id, context or answer in strict partition"
+                    )
+                if record_id in seen_ids or context in seen_contexts:
+                    raise ValueError(
+                        "duplicate mega_v2 id or context in strict partition"
+                    )
+                seen_ids.add(record_id)
+                seen_contexts.add(context)
+
             # Deterministic 2-block split : first n_samples → train,
             # next n_samples → eval. A *content*-disjoint split needs
             # the corpus to hold >= 2*n_samples distinct rows ; a

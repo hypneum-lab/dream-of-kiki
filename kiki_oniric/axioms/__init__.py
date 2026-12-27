@@ -72,12 +72,13 @@ def _dr2_precondition(permutation: tuple[Operation, ...]) -> bool:
     This function returns True exactly when no such (i, j) pair exists
     — i.e. the permutation is safe to compose under the weakened axiom.
     """
-    try:
-        idx_restructure = permutation.index(Operation.RESTRUCTURE)
-        idx_replay = permutation.index(Operation.REPLAY)
-    except ValueError:
-        return True
-    return not (idx_restructure < idx_replay)
+    seen_restructure = False
+    for operation in permutation:
+        if operation is Operation.RESTRUCTURE:
+            seen_restructure = True
+        elif operation is Operation.REPLAY and seen_restructure:
+            return False
+    return True
 
 
 _CANONICAL_ORDER: tuple[Operation, ...] = (
