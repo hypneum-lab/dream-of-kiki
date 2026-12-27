@@ -564,7 +564,7 @@ def test_dr2_precondition_rejects_non_operation_enum_values() -> None:
     from kiki_oniric.axioms import _dr2_precondition
 
     with pytest.raises(TypeError, match="only Operation members"):
-        _dr2_precondition(("restructure", "replay"))
+        _dr2_precondition(("restructure", "replay"))  # type: ignore[arg-type]
 
 
 def test_dr2_precondition_rejects_operation_list() -> None:
@@ -573,4 +573,4 @@ def test_dr2_precondition_rejects_operation_list() -> None:
     from kiki_oniric.dream.episode import Operation
 
     with pytest.raises(TypeError, match="must be a tuple"):
-        _dr2_precondition([Operation.REPLAY, Operation.RESTRUCTURE])
+        _dr2_precondition([Operation.REPLAY, Operation.RESTRUCTURE])  # type: ignore[arg-type]

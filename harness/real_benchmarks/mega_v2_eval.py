@@ -406,9 +406,13 @@ def _load_mega_v2_records(
                 raw_id = row.get("id")
                 raw_context = row.get("context")
                 raw_expected = row.get("expected")
-                if not all(
-                    isinstance(value, str) and value.strip()
-                    for value in (raw_id, raw_context, raw_expected)
+                if (
+                    not isinstance(raw_id, str)
+                    or not isinstance(raw_context, str)
+                    or not isinstance(raw_expected, str)
+                    or not raw_id.strip()
+                    or not raw_context.strip()
+                    or not raw_expected.strip()
                 ):
                     raise ValueError(
                         "mega_v2 strict partition requires non-empty strings "
