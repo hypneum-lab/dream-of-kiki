@@ -71,13 +71,13 @@ def _dr2_precondition(permutation: tuple[Operation, ...]) -> bool:
     permutation π such that ∃ i<j with π_i = RESTRUCTURE ∧ π_j = REPLAY.
     This function returns True exactly when no such (i, j) pair exists
     — i.e. the permutation is safe to compose under the weakened axiom.
-    Values outside the declared tuple of ``Operation`` members are invalid
-    and return False.
+    A non-tuple or a tuple containing values outside ``Operation`` raises
+    ``TypeError`` so invalid input cannot be mistaken for an axiom violation.
     """
-    if not isinstance(permutation, tuple) or any(
-        not isinstance(operation, Operation) for operation in permutation
-    ):
-        return False
+    if not isinstance(permutation, tuple):
+        raise TypeError("permutation must be a tuple of Operation members")
+    if any(not isinstance(operation, Operation) for operation in permutation):
+        raise TypeError("permutation must contain only Operation members")
     seen_restructure = False
     for operation in permutation:
         if operation is Operation.RESTRUCTURE:

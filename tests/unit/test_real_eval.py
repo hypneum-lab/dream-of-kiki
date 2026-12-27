@@ -385,6 +385,10 @@ def test_load_mega_v2_disjoint_fold_ok_when_corpus_large_enough(
     )
     assert len(train) == 8
     assert len(eval_) == 8
+    assert all(
+        record.expected == f" answer {int(record.id[-4:])}"
+        for record in train + eval_
+    )
     train_ids = {r.id for r in train}
     eval_ids = {r.id for r in eval_}
     # Content-disjoint : no record id appears in both folds.
@@ -472,6 +476,47 @@ def test_load_mega_v2_rejects_missing_fields_in_strict_folds(
         )
 
 
+@pytest.mark.parametrize("fold", ["train", "eval"])
+@pytest.mark.parametrize("value", [None, [], "not a JSON object", 7])
+def test_load_mega_v2_rejects_non_object_rows_in_strict_folds(
+    tmp_path: Path, fold: str, value: object
+) -> None:
+    """Strict partitions require each JSONL value to be an object."""
+    from harness.real_benchmarks.mega_v2_eval import _load_mega_v2_records
+
+    fixture = tmp_path / "mv2_non_object.jsonl"
+    _write_mega_rows(fixture, n=20)
+    rows = [json.loads(line) for line in fixture.read_text().splitlines()]
+    rows[-1] = value
+    fixture.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    with pytest.raises(ValueError, match="rows must be JSON objects"):
+        _load_mega_v2_records(
+            n_samples=10, seed=0, fixture_path=fixture, fold=fold
+        )
+
+
+@pytest.mark.parametrize("fold", ["train", "eval"])
+@pytest.mark.parametrize("field", ["id", "context", "expected"])
+@pytest.mark.parametrize("value", [7, ["text"]])
+def test_load_mega_v2_rejects_non_text_fields_in_strict_folds(
+    tmp_path: Path, fold: str, field: str, value: object
+) -> None:
+    """Strict partitions do not coerce numbers or containers to strings."""
+    from harness.real_benchmarks.mega_v2_eval import _load_mega_v2_records
+
+    fixture = tmp_path / "mv2_non_text.jsonl"
+    _write_mega_rows(fixture, n=20)
+    rows = [json.loads(line) for line in fixture.read_text().splitlines()]
+    rows[-1][field] = value
+    fixture.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    with pytest.raises(ValueError, match="requires non-empty strings"):
+        _load_mega_v2_records(
+            n_samples=10, seed=0, fixture_path=fixture, fold=fold
+        )
+
+
 def test_dr2_precondition_rejects_replay_after_restructure() -> None:
     """DR-2 rejects any replay operation that follows a restructure."""
     from kiki_oniric.axioms import _dr2_precondition
@@ -518,4 +563,14 @@ def test_dr2_precondition_rejects_non_operation_enum_values() -> None:
     """String values equal to enum values are not Operation members."""
     from kiki_oniric.axioms import _dr2_precondition
 
-    assert _dr2_precondition(("restructure", "replay")) is False
+    with pytest.raises(TypeError, match="only Operation members"):
+        _dr2_precondition(("restructure", "replay"))
+
+
+def test_dr2_precondition_rejects_operation_list() -> None:
+    """The annotated DR-2 contract accepts tuples, not lists."""
+    from kiki_oniric.axioms import _dr2_precondition
+    from kiki_oniric.dream.episode import Operation
+
+    with pytest.raises(TypeError, match="must be a tuple"):
+        _dr2_precondition([Operation.REPLAY, Operation.RESTRUCTURE])
