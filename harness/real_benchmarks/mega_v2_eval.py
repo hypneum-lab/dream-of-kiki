@@ -399,17 +399,27 @@ def _load_mega_v2_records(
             seen_ids: set[str] = set()
             seen_contexts: set[str] = set()
             for row in shuffled:
-                record_id = str(row.get("id", "")).strip()
+                if not isinstance(row, dict):
+                    raise ValueError(
+                        "mega_v2 strict partition rows must be JSON objects"
+                    )
+                raw_id = row.get("id")
+                raw_context = row.get("context")
+                raw_expected = row.get("expected")
+                if not all(
+                    isinstance(value, str) and value.strip()
+                    for value in (raw_id, raw_context, raw_expected)
+                ):
+                    raise ValueError(
+                        "mega_v2 strict partition requires non-empty strings "
+                        "for id, context and expected"
+                    )
+                record_id = raw_id.strip()
                 context = " ".join(
                     unicodedata.normalize(
-                        "NFC", str(row.get("context", ""))
+                        "NFC", raw_context
                     ).split()
                 )
-                expected = str(row.get("expected", "")).strip()
-                if not record_id or not context or not expected:
-                    raise ValueError(
-                        "empty mega_v2 id, context or answer in strict partition"
-                    )
                 if record_id in seen_ids or context in seen_contexts:
                     raise ValueError(
                         "duplicate mega_v2 id or context in strict partition"

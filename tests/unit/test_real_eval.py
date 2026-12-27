@@ -431,6 +431,47 @@ def test_load_mega_v2_rejects_duplicate_content_in_strict_folds(
         )
 
 
+@pytest.mark.parametrize("fold", ["train", "eval"])
+@pytest.mark.parametrize("field", ["id", "context", "expected"])
+@pytest.mark.parametrize("value", [None, "", "   ", "\t \n"])
+def test_load_mega_v2_rejects_null_and_blank_fields_in_strict_folds(
+    tmp_path: Path, fold: str, field: str, value: str | None
+) -> None:
+    """Strict partitions require non-empty textual IDs, prompts and answers."""
+    from harness.real_benchmarks.mega_v2_eval import _load_mega_v2_records
+
+    fixture = tmp_path / "mv2_blank.jsonl"
+    _write_mega_rows(fixture, n=20)
+    rows = [json.loads(line) for line in fixture.read_text().splitlines()]
+    rows[-1][field] = value
+    fixture.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    with pytest.raises(ValueError, match="requires non-empty strings"):
+        _load_mega_v2_records(
+            n_samples=10, seed=0, fixture_path=fixture, fold=fold
+        )
+
+
+@pytest.mark.parametrize("fold", ["train", "eval"])
+@pytest.mark.parametrize("field", ["id", "context", "expected"])
+def test_load_mega_v2_rejects_missing_fields_in_strict_folds(
+    tmp_path: Path, fold: str, field: str
+) -> None:
+    """Missing required fields fail with the same clear validation error."""
+    from harness.real_benchmarks.mega_v2_eval import _load_mega_v2_records
+
+    fixture = tmp_path / "mv2_missing.jsonl"
+    _write_mega_rows(fixture, n=20)
+    rows = [json.loads(line) for line in fixture.read_text().splitlines()]
+    del rows[-1][field]
+    fixture.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+    with pytest.raises(ValueError, match="requires non-empty strings"):
+        _load_mega_v2_records(
+            n_samples=10, seed=0, fixture_path=fixture, fold=fold
+        )
+
+
 def test_dr2_precondition_rejects_replay_after_restructure() -> None:
     """DR-2 rejects any replay operation that follows a restructure."""
     from kiki_oniric.axioms import _dr2_precondition
@@ -451,3 +492,30 @@ def test_dr2_precondition_accepts_replay_before_restructure() -> None:
 
     permutation = (Operation.REPLAY, Operation.RESTRUCTURE)
     assert _dr2_precondition(permutation) is True
+
+
+def test_dr2_precondition_accepts_empty_operation_tuple() -> None:
+    """The existential DR-2 violation is absent from an empty tuple."""
+    from kiki_oniric.axioms import _dr2_precondition
+
+    assert _dr2_precondition(()) is True
+
+
+@pytest.mark.parametrize(
+    "operation_name", ["REPLAY", "DOWNSCALE", "RESTRUCTURE", "RECOMBINE"]
+)
+def test_dr2_precondition_accepts_each_singleton_operation(
+    operation_name: str,
+) -> None:
+    """No singleton can contain a forbidden ordered pair."""
+    from kiki_oniric.axioms import _dr2_precondition
+    from kiki_oniric.dream.episode import Operation
+
+    assert _dr2_precondition((Operation[operation_name],)) is True
+
+
+def test_dr2_precondition_rejects_non_operation_enum_values() -> None:
+    """String values equal to enum values are not Operation members."""
+    from kiki_oniric.axioms import _dr2_precondition
+
+    assert _dr2_precondition(("restructure", "replay")) is False

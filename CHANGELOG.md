@@ -12,6 +12,13 @@ see `docs/specs/2026-04-17-dreamofkiki-framework-C-design.md` §12).
 
 ## [Unreleased]
 
+### Bug fixes (2026-12-27)
+
+- Strict `mega_v2` train/eval folds now reject missing, null, blank, and
+  non-text IDs, contexts, and expected continuations before splitting.
+- The weakened DR-2 precondition checks the complete operation tuple and
+  rejects values that are not `Operation` members.
+
 ### Errata (fixture leaks confirmed 2026-06-19, catalogue v3 2026-11-06)
 
 - **DOK-PB15 — 1.5B pilot GO (cycle-3 Phase B, 2026-06-04) retracted.**
