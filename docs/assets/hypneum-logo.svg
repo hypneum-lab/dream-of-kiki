@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-labelledby="name">
+  <title id="name">Dream of Kiki · Hypneum Lab</title>
+  <rect width="128" height="128" rx="30" fill="#1e254e"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#f7fbff" d="M67 18A46 46 0 1 0 110 76A40 40 0 0 1 67 18Z"/>
+    <path fill="#86f2dc" d="M86 17Q87 40 109 43Q87 46 86 69Q83 46 62 43Q83 40 86 17Z"/>
+    <circle cx="41" cy="77" r="6" fill="#1e254e"/>
+  </g>
+</svg>

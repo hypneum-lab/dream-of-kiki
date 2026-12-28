@@ -2,7 +2,26 @@
 
 **A substrate-agnostic formal framework for dream-based knowledge consolidation in artificial cognitive systems.**
 
-Research program producing two complementary papers, both released as arXiv preprints + Zenodo DOIs:
+![Write timing · Early writes / Late writes. After the same delay, how much of the first task is retained?](docs/assets/hypneum-overview.svg)
+
+[Follow the writes through the delay](docs/hypneum-agent-handoff-2026-12-27.md)
+
+## NH-03 · What survives a delay?
+
+Write early or write late. Let the network learn one more task with
+consolidation writes switched off, then check task 0 again.
+
+On G4-ter Split-FMNIST the late writes still had an advantage, with
+both fast and slow weights. The [first run](docs/results/2026-10-25-nh03-ttt.md)
+changed the update rule and the timing together. The
+[schedule test](docs/results/2026-10-27-nh03-schedule-ablation.md)
+and the [one-task delay](docs/results/2026-10-30-nh03-deferred-eval.md)
+help separate them. That leaves longer delays, other tasks and other
+backends open.
+
+## Papers and release status
+
+The programme has two complementary papers. The [submission log](docs/milestones/arxiv-submit-log.md) tracks the deposit of Paper 1.
 
 - **Paper 1** — formal framework **C** with axioms **DR-0..DR-4** and invariants families **I / S / K**. Journal submission (PLOS Computational Biology candidate) deferred until preprint signal.
 - **Paper 2** — empirical ablation on the `kiki_oniric` substrate across profiles `P_min`, `P_equ`, `P_max`. Peer-review venue deferred — arXiv preprint first, then decide.

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="304" viewBox="0 0 1040 304" role="img" aria-labelledby="title description">
+  <title id="title">Dream of Kiki · Write timing</title>
+  <desc id="description">Early writes. Late writes. After the same delay, how much of the first task is retained?</desc>
+  <rect x="1" y="1" width="1038" height="302" rx="22" fill="#fbfcfe" stroke="#cdd7de" stroke-width="2"/>
+  <g transform="translate(31 34) scale(1.28)"><rect width="128" height="128" rx="30" fill="#1e254e"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#f7fbff" d="M67 18A46 46 0 1 0 110 76A40 40 0 0 1 67 18Z"/>
+    <path fill="#86f2dc" d="M86 17Q87 40 109 43Q87 46 86 69Q83 46 62 43Q83 40 86 17Z"/>
+    <circle cx="41" cy="77" r="6" fill="#1e254e"/>
+  </g></g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="231" y="61" fill="#00675b" font-size="21" letter-spacing="1.7" font-weight="bold">DREAM OF KIKI</text>
+    <text x="229" y="117" fill="#12293d" font-size="42" font-weight="bold">Write timing</text>
+    <g font-size="27" fill="#12293d">
+      <circle cx="242" cy="171" r="8" fill="#00675b"/><text x="263" y="180">Early writes</text>
+      <rect x="611" y="163" width="16" height="16" rx="3" fill="#00675b"/><text x="640" y="180">Late writes</text>
+    </g>
+    <path d="M32 218 H1008" stroke="#cdd7de" stroke-width="1.5"/>
+    <text x="34" y="268" font-size="25" fill="#19344a">After the same delay, how much of the first task is retained?</text>
+  </g>
+</svg>
